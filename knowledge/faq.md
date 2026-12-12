@@ -1,34 +1,57 @@
-# Knowledge base mẫu — Voice Agent cơ bản
+# Knowledge base — Trợ lý Ký túc xá Sinh viên
 
-Mỗi mục bắt đầu bằng "## Câu hỏi". Phần bên dưới là câu trả lời mà agent được phép dùng.
-Học viên thay file này bằng tài liệu của domain mình chọn (tối thiểu 15 mục).
+Tài liệu hỏi đáp nội quy và dịch vụ Ký túc xá Sinh viên (18 mục). Mỗi mục gồm tiêu đề `## Câu hỏi` và câu trả lời ngắn gọn, tự nhiên để đọc thành giọng nói.
 
-## Voice agent là gì?
-Voice agent là hệ thống trò chuyện bằng giọng nói: nghe người dùng nói, hiểu ý định, có thể gọi công cụ để lấy thông tin, rồi trả lời lại bằng giọng nói theo thời gian thực.
+## Giờ mở cửa và đóng cửa cổng ký túc xá là mấy giờ?
+Cổng ký túc xá mở cửa từ 5 giờ sáng và đóng cổng lúc 23 giờ đêm tất cả các ngày trong tuần. Vào dịp lễ tết có thông báo riêng từ ban quản lý, sinh viên cần mang theo thẻ nội trú khi ra vào cổng.
 
-## Pipeline cascade STT LLM TTS hoạt động như thế nào?
-Pipeline cascade gồm ba bước nối tiếp. Speech-to-Text chuyển giọng nói thành văn bản, mô hình ngôn ngữ LLM đọc văn bản và tạo câu trả lời, sau đó Text-to-Speech đọc câu trả lời thành giọng nói. Ưu điểm là dễ thay từng thành phần và dễ debug.
+## Thủ tục đăng ký ở ký túc xá cho sinh viên như thế nào?
+Sinh viên đăng ký trực tuyến trên cổng thông tin nội trú trước mỗi học kỳ, điền thông tin cá nhân và chọn loại phòng bốn người hoặc sáu người. Sau khi có kết quả duyệt qua email trường, sinh viên mang căn cước công dân và hai ảnh thẻ đến văn phòng ban quản lý tòa A để ký hợp đồng và nhận chìa khóa.
 
-## Speech-to-Text STT là gì?
-Speech-to-Text, hay nhận dạng giọng nói, là mô hình chuyển âm thanh thành văn bản. Ví dụ Whisper, GPT-4o Transcribe hoặc Deepgram Nova. Chất lượng STT ảnh hưởng trực tiếp tới việc agent hiểu đúng câu hỏi.
+## Tiền phòng và phí ở ký túc xá mỗi tháng bao nhiêu, đóng bằng cách nào?
+Phòng tiêu chuẩn sáu người có mức phí 450 nghìn đồng mỗi tháng, còn phòng dịch vụ bốn người có điều hòa là 800 nghìn đồng mỗi tháng. Sinh viên đóng phí theo từng học kỳ năm tháng bằng chuyển khoản ngân hàng qua mã định danh trên cổng thông tin trước ngày mùng 10 của tháng đầu kỳ.
 
-## Text-to-Speech TTS là gì?
-Text-to-Speech là mô hình tổng hợp giọng nói từ văn bản. Có thể chỉnh giọng đọc, tốc độ và phong cách. TTS dạng streaming giúp phát âm thanh ngay khi có câu đầu tiên, giảm thời gian chờ.
+## Tiền đặt cọc phòng ký túc xá bao nhiêu và khi nào được hoàn lại?
+Mỗi sinh viên đóng tiền đặt cọc cơ sở vật chất là 500 nghìn đồng một lần duy nhất khi làm thủ tục nhận phòng. Khoản đặt cọc này sẽ được hoàn lại toàn bộ bằng chuyển khoản trong vòng bảy ngày làm việc sau khi sinh viên làm thủ tục trả phòng và bàn giao tài sản nguyên vẹn.
 
-## VAD phát hiện giọng nói là gì?
-VAD, viết tắt của Voice Activity Detection, xác định lúc nào người dùng đang nói và lúc nào im lặng. Dự án này dùng Silero VAD. Tham số stop secs quyết định im lặng bao lâu thì coi là người dùng đã nói xong.
+## Tiền điện và tiền nước sinh hoạt trong phòng tính như thế nào?
+Mỗi phòng có công tơ riêng, tiền điện tính theo giá sinh hoạt nhà nước 2 nghìn 500 đồng một số và tiền nước tính 12 nghìn đồng một khối. Ban quản lý chốt chỉ số vào ngày 25 hằng tháng và chia đều cho số sinh viên đang ở trong phòng, hạn thanh toán là ngày mùng 5 tháng kế tiếp.
 
-## Độ trễ latency trong voice agent là gì?
-Độ trễ là khoảng thời gian từ lúc người dùng ngừng nói đến lúc nghe được âm thanh đầu tiên của bot. Hội thoại tự nhiên cần độ trễ dưới khoảng một giây. Độ trễ gồm thời gian chờ VAD, STT, thời gian ra token đầu tiên của LLM và thời gian ra âm thanh đầu tiên của TTS.
+## Có được nấu ăn hay dùng bếp điện trong phòng ký túc xá không?
+Sinh viên không được phép nấu ăn, đun nấu hay sử dụng bếp từ, bếp ga mini và nồi chiên không dầu trong phòng ở để đảm bảo an toàn phòng cháy chữa cháy. Ký túc xá chỉ cho phép dùng ấm đun nước siêu tốc có tem kiểm định an toàn; muốn ăn uống sinh viên có thể xuống căng tin tầng một hoặc khu bếp tự phục vụ ở tầng trệt tòa B.
 
-## Làm sao để giảm độ trễ?
-Có thể giảm stop secs của VAD, chọn model LLM nhỏ và nhanh, giới hạn số token trả lời, dùng TTS streaming và đặt server gần người dùng. Đổi lại, stop secs quá nhỏ sẽ dễ cắt ngang khi người dùng ngập ngừng.
+## Quy định tiếp khách và người thân đến thăm ký túc xá ra sao?
+Người thân và bạn bè đến thăm chỉ được gặp sinh viên tại sảnh tiếp khách tầng một trong khung giờ từ 7 giờ sáng đến 21 giờ tối và phải xuất trình căn cước công dân tại bàn bảo vệ. Khách tuyệt đối không được lên phòng ở hay ngủ lại qua đêm dưới bất kỳ hình thức nào.
 
-## Barge-in hay ngắt lời là gì?
-Barge-in là khả năng người dùng nói chen ngang khi bot đang nói. Khi phát hiện người dùng nói, bot dừng phát âm thanh và lắng nghe câu mới. Trong dự án này bật tắt bằng biến ALLOW INTERRUPTIONS.
+## Sinh viên về muộn hoặc về khuya sau giờ đóng cổng thì xử lý thế nào?
+Nếu có việc đột xuất hoặc đi làm thêm về sau 23 giờ, sinh viên cần báo trước qua ứng dụng nội trú hoặc gọi số trực bảo vệ trước 22 giờ 30 để được mở cổng phụ. Trường hợp về muộn không báo trước quá ba lần trong một học kỳ sẽ bị nhắc nhở bằng văn bản và trừ điểm rèn luyện nội trú.
 
-## Function calling giúp gì cho voice agent?
-Function calling cho phép LLM gọi công cụ như tra cứu tài liệu, kiểm tra đơn hàng hay đặt lịch. Nhờ vậy câu trả lời dựa trên dữ liệu thật thay vì mô hình tự đoán, giảm hiện tượng bịa thông tin.
+## Thủ tục xin nghỉ qua đêm hoặc về quê dài ngày như thế nào?
+Khi đi vắng qua đêm hoặc về quê từ hai ngày trở lên, sinh viên cần khai báo lịch vắng mặt trên cổng thông tin nội trú trước 20 giờ ngày đi để ban quản lý nắm quân số. Việc khai báo giúp bảo vệ hỗ trợ kịp thời khi có sự cố và đảm bảo an toàn cho chính sinh viên.
 
-## Pipecat là gì?
-Pipecat là framework mã nguồn mở bằng Python để xây dựng voice agent thời gian thực. Pipecat ghép các thành phần như transport, STT, LLM, TTS thành một pipeline và hỗ trợ nhiều nhà cung cấp dịch vụ khác nhau.
+## Gửi xe máy và xe đạp ở ký túc xá có mất phí không?
+Ký túc xá có nhà xe tầng hầm dành riêng cho sinh viên nội trú với phí gửi theo tháng là 60 nghìn đồng cho xe máy và 25 nghìn đồng cho xe đạp. Sinh viên đăng ký vé tháng tại quầy bảo vệ tầng hầm và quẹt thẻ từ mỗi lần ra vào bãi xe.
+
+## Dịch vụ giặt ủi và phơi đồ tại ký túc xá hoạt động thế nào?
+Khu máy giặt tự động đặt tại tầng trệt mỗi tòa nhà, mở cửa từ 6 giờ sáng đến 22 giờ tối với giá 15 nghìn đồng mỗi lượt giặt và 10 nghìn đồng mỗi lượt sấy. Sinh viên thanh toán bằng mã QR trên máy và phơi quần áo gọn gàng tại ban công phòng hoặc sân phơi chung trên tầng thượng.
+
+## Mạng internet và Wi-Fi trong phòng ký túc xá đăng nhập ra sao?
+Mỗi tầng đều có phát sóng mạng Wi-Fi miễn phí mang tên KTX Sinh Viên, sinh viên đăng nhập bằng mã số sinh viên và mật khẩu tài khoản nội trú. Nếu sóng yếu hoặc không truy cập được, sinh viên nhắn mã phòng cho bộ phận kỹ thuật mạng qua nhóm hỗ trợ để được kiểm tra bộ phát.
+
+## Khi điều hòa, bóng đèn hoặc thiết bị trong phòng bị hỏng thì báo sửa ở đâu?
+Khi bóng đèn, quạt, điều hòa, vòi nước hay giường tủ trong phòng gặp sự cố, sinh viên gửi phiếu báo sửa trên cổng thông tin nội trú kèm ảnh chụp hoặc báo trực tiếp tại bàn trực tòa nhà. Tổ kỹ thuật sẽ đến khắc phục trong vòng 24 giờ đối với lỗi thông thường và xử lý ngay trong ngày với sự cố điện nước khẩn cấp.
+
+## Làm mất thẻ từ ra vào hoặc chìa khóa phòng thì làm lại thế nào?
+Khi bị mất thẻ từ hoặc chìa khóa phòng, sinh viên cần báo ngay cho bảo vệ và văn phòng ban quản lý trong vòng 12 giờ để khóa thẻ cũ nhằm tránh rủi ro mất cắp. Lệ phí cấp lại thẻ từ mới là 50 nghìn đồng và đánh lại chìa khóa phòng là 30 nghìn đồng, nhận lại sau một ngày làm việc.
+
+## Quy định giữ trật tự và giờ nghỉ trưa buổi tối trong ký túc xá ra sao?
+Ký túc xá quy định giữ yên lặng trong khung giờ nghỉ trưa từ 12 giờ đến 13 giờ 30 và giờ tự học buổi tối từ 22 giờ trở đi. Sinh viên cần đeo tai nghe khi xem phim, chơi trò chơi hoặc nghe nhạc, không tụ tập gây ồn ào ngoài hành lang để tránh ảnh hưởng tới các phòng xung quanh.
+
+## Thủ tục xin chuyển phòng hoặc đổi bạn cùng phòng như thế nào?
+Sinh viên có nhu cầu chuyển sang phòng khác hoặc đổi giường với bạn cần nộp đơn trực tuyến trên cổng nội trú trong hai tuần đầu mỗi học kỳ hoặc khi có lý do chính đáng. Ban quản lý sẽ kiểm tra tình trạng giường trống và phản hồi kết quả trong vòng năm ngày làm việc, việc tự ý đổi phòng khi chưa được duyệt sẽ bị xử lý vi phạm.
+
+## Ký túc xá có hỗ trợ y tế khi sinh viên bị ốm đau vào ban đêm không?
+Phòng y tế trực tại tầng một tòa A làm việc giờ hành chính và luôn có cán bộ trực cấp cứu vào ban đêm qua đường dây nóng bảo vệ 024 3888 9999. Khi sinh viên sốt cao hoặc gặp tai nạn đột xuất ban đêm, bảo vệ và cán bộ trực sẽ hỗ trợ sơ cứu ban đầu và gọi xe đưa tới bệnh viện gần nhất.
+
+## Khi không ở nữa thì thủ tục trả phòng ký túc xá cần làm gì?
+Sinh viên cần thông báo trả phòng trên cổng thông tin trước ít nhất bảy ngày, dọn sạch tư trang cá nhân và thanh toán đầy đủ tiền điện nước còn lại. Đến ngày rời đi, sinh viên cùng cán bộ quản lý kiểm kê tài sản trong phòng, bàn giao chìa khóa cùng thẻ từ và ký biên bản thanh lý hợp đồng để nhận lại tiền cọc.

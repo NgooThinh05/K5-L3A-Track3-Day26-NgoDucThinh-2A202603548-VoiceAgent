@@ -26,6 +26,16 @@ def test_bot_module_imports():
         ({}, "OpenAISTTService", "OpenAILLMService", "OpenAIRealtimeTTSService"),
         (
             {
+                "LLM_PROVIDER": "openrouter",
+                "OPENROUTER_API_KEY": "sk-or-test",
+                "LLM_MODEL": "openai/gpt-6-luna",
+            },
+            "OpenAISTTService",
+            "OpenRouterLLMService",
+            "OpenAIRealtimeTTSService",
+        ),
+        (
+            {
                 "LLM_PROVIDER": "anthropic",
                 "ANTHROPIC_API_KEY": "sk-ant-test",
                 "STT_PROVIDER": "deepgram",
@@ -91,3 +101,28 @@ def test_system_prompt_enforces_voice_and_grounding(base_env):
     assert "Mai" in prompt
     assert SEARCH_KNOWLEDGE in prompt
     assert "markdown" in prompt
+
+
+def test_gtts_and_whisper_stt_factory(base_env, monkeypatch):
+    import pipecat.services.whisper.stt as whisper_mod
+
+    from voice_agent.gtts_service import split_text_chunks
+
+    monkeypatch.setattr(whisper_mod, "WhisperModel", lambda *a, **kw: object())
+    cfg = load_config(
+        {
+            **base_env,
+            "LLM_PROVIDER": "openrouter",
+            "OPENROUTER_API_KEY": "sk-or-test",
+            "STT_PROVIDER": "whisper",
+            "TTS_PROVIDER": "gtts",
+            "TTS_SPEED": "1.0",
+        }
+    )
+    cfg.validate()
+    assert type(build_stt(cfg)).__name__ == "WhisperSTTService"
+    assert type(build_llm(cfg, build_system_prompt(cfg))).__name__ == "OpenRouterLLMService"
+    tts = build_tts(cfg)
+    assert type(tts).__name__ == "GoogleFreeTTSService"
+    assert tts._lang == "vi"
+    assert len(split_text_chunks("Xin chào. " * 40, max_chars=180)) >= 2

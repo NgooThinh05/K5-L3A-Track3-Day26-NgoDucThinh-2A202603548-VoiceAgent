@@ -1,4 +1,4 @@
-"""CLI: voice-agent {check, ask, eval, run, submission-check}."""
+"""CLI: voice-agent {check, ask, eval, latency, run, submission-check}."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import sys
 from .config import PROJECT_ROOT, ConfigError, load_config
 from .evaluation import accuracy, load_cases, run_eval
 from .knowledge import KnowledgeBase
+from .latency import extract_latencies, resolve_transcript_paths, summarize_latencies
 from .tools import search_knowledge
 
 EVAL_PATH = PROJECT_ROOT / "eval" / "questions.json"
@@ -54,6 +55,11 @@ def cmd_check(args: argparse.Namespace) -> int:
 
 def ping_provider(cfg, provider: str) -> tuple[bool, str]:
     """Gọi một API rẻ (liệt kê model) để xác nhận key dùng được. Không tốn token."""
+    if provider == "whisper":
+        return True, "chạy local (faster-whisper), không cần API key"
+    if provider == "gtts":
+        return True, "miễn phí (Google Translate TTS), không cần API key"
+
     import httpx
 
     key = cfg.api_key(provider)
@@ -70,6 +76,11 @@ def ping_provider(cfg, provider: str) -> tuple[bool, str]:
         "anthropic": (
             "https://api.anthropic.com/v1/models",
             {"x-api-key": key, "anthropic-version": "2023-06-01"},
+        ),
+        "openrouter": (
+            (cfg.llm_base_url.rstrip("/") if cfg.llm_base_url else "https://openrouter.ai/api/v1")
+            + "/key",
+            {"Authorization": f"Bearer {key}"},
         ),
         "deepgram": ("https://api.deepgram.com/v1/projects", {"Authorization": f"Token {key}"}),
         "cartesia": (
@@ -115,6 +126,25 @@ def cmd_eval(args: argparse.Namespace) -> int:
     acc = accuracy(results)
     print(f"\nRetrieval accuracy: {acc:.0%} ({sum(r.passed for r in results)}/{len(results)})")
     return 0 if acc >= MIN_EVAL_ACCURACY else 1
+
+
+def cmd_latency(args: argparse.Namespace) -> int:
+    patterns = args.paths or [str(PROJECT_ROOT / "logs" / "transcript-*.jsonl")]
+    files = resolve_transcript_paths(patterns)
+    if not files:
+        print("✗ Không tìm thấy file transcript nào khớp với đường dẫn đã cung cấp.")
+        return 1
+    values = extract_latencies(files)
+    summary = summarize_latencies(values)
+    if summary is None:
+        print(f"✗ Không có bản ghi latency nào trong {len(files)} file transcript.")
+        return 1
+    print(f"Đã đọc {len(files)} file transcript ({summary.count} lượt đo):")
+    print(f"  Trung bình (mean): {summary.mean:.3f}s")
+    print(f"  Trung vị (p50):    {summary.p50:.3f}s")
+    print(f"  Phân vị 90 (p90):  {summary.p90:.3f}s")
+    print(f"  Min / Max:         {summary.minimum:.3f}s / {summary.maximum:.3f}s")
+    return 0
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -213,6 +243,14 @@ def build_parser() -> argparse.ArgumentParser:
     ev = sub.add_parser("eval", help="Đo retrieval accuracy trên eval/questions.json (offline)")
     ev.add_argument("--path", default=EVAL_PATH)
     ev.set_defaults(func=cmd_eval)
+
+    lat = sub.add_parser("latency", help="Thống kê latency (trung bình, p90) từ transcript JSONL")
+    lat.add_argument(
+        "paths",
+        nargs="*",
+        help="Đường dẫn hoặc glob tới logs/transcript-*.jsonl (mặc định: logs/transcript-*.jsonl)",
+    )
+    lat.set_defaults(func=cmd_latency)
 
     run = sub.add_parser("run", help="Chạy voice agent, mở http://localhost:7860/client")
     run.add_argument("--host", default="localhost")

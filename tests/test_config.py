@@ -19,6 +19,42 @@ def test_missing_key_for_selected_provider_is_reported(base_env):
         load_config(env).validate()
 
 
+def test_openrouter_provider_requires_openrouter_key_and_defaults_to_gpt6_luna(base_env):
+    with pytest.raises(ConfigError, match="OPENROUTER_API_KEY"):
+        load_config({**base_env, "LLM_PROVIDER": "openrouter"}).validate()
+
+    cfg = load_config(
+        {
+            **base_env,
+            "LLM_PROVIDER": "openrouter",
+            "OPENROUTER_API_KEY": "sk-or-test-key",
+        }
+    )
+    cfg.validate()
+    assert cfg.model_for("llm") == "openai/gpt-6-luna"
+    assert "openrouter" in cfg.required_providers()
+
+
+def test_openrouter_only_stack_with_whisper_and_gtts_needs_no_openai_key(tmp_path):
+    kb = tmp_path / "kb.md"
+    kb.write_text("## Câu hỏi?\nCâu trả lời.\n", encoding="utf-8")
+    cfg = load_config(
+        {
+            "KNOWLEDGE_PATH": str(kb),
+            "LLM_PROVIDER": "openrouter",
+            "OPENROUTER_API_KEY": "sk-or-test-key",
+            "STT_PROVIDER": "whisper",
+            "TTS_PROVIDER": "gtts",
+        }
+    )
+    cfg.validate()
+    assert cfg.model_for("stt") == "small"
+    assert cfg.model_for("tts") == "gtts"
+    summary = cfg.summary()
+    assert "OPENROUTER_API_KEY" in summary
+    assert "OPENAI_API_KEY" not in summary
+
+
 def test_placeholder_key_counts_as_missing(base_env):
     env = {**base_env, "OPENAI_API_KEY": "sk-replace_me"}
     with pytest.raises(ConfigError, match="OPENAI_API_KEY"):

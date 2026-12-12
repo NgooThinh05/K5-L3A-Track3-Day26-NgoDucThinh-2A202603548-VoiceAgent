@@ -42,6 +42,29 @@ def build_stt(cfg: AgentConfig):
                 **_drop_empty(model=model, language=_language(cfg.language))
             ),
         )
+    if cfg.stt_provider == "whisper":
+        from pipecat.services.whisper.stt import WhisperSTTService
+
+        whisper_prompt = (
+            "Hội thoại tiếng Việt hỏi đáp ký túc xá sinh viên: giờ mở cửa, đóng cổng, "
+            "đăng ký phòng, tiền phòng mỗi tháng, tiền đặt cọc, tiền điện nước, nấu ăn, "
+            "bếp từ, tiếp khách, về muộn, về khuya, xin nghỉ qua đêm, gửi xe máy, giặt ủi, "
+            "Wi-Fi, điều hòa, bóng đèn bị hỏng, mất thẻ từ, chìa khóa, chuyển phòng, y tế, "
+            "trả phòng, giá vàng hôm nay, thời tiết Hà Nội, điểm thi học kỳ, học phí."
+            if cfg.language == "vi"
+            else None
+        )
+        return WhisperSTTService(
+            device="cpu",
+            compute_type="int8",
+            settings=WhisperSTTService.Settings(
+                **_drop_empty(
+                    model=model,
+                    language=_language(cfg.language),
+                    initial_prompt=whisper_prompt,
+                )
+            ),
+        )
     raise ValueError(f"STT provider không hỗ trợ: {cfg.stt_provider}")
 
 
@@ -65,6 +88,13 @@ def build_llm(cfg: AgentConfig, system_instruction: str):
         return AnthropicLLMService(
             api_key=cfg.api_key("anthropic"),
             settings=AnthropicLLMService.Settings(**common),
+        )
+    if cfg.llm_provider == "openrouter":
+        from pipecat.services.openrouter.llm import OpenRouterLLMService
+
+        return OpenRouterLLMService(
+            **_drop_empty(api_key=cfg.api_key("openrouter"), base_url=cfg.llm_base_url),
+            settings=OpenRouterLLMService.Settings(**common),
         )
     raise ValueError(f"LLM provider không hỗ trợ: {cfg.llm_provider}")
 
@@ -95,6 +125,10 @@ def build_tts(cfg: AgentConfig):
                 **_drop_empty(model=model, voice=cfg.tts_voice, language=_language(cfg.language))
             ),
         )
+    if cfg.tts_provider == "gtts":
+        from .gtts_service import GoogleFreeTTSService
+
+        return GoogleFreeTTSService(language=cfg.language, speed=cfg.tts_speed)
     raise ValueError(f"TTS provider không hỗ trợ: {cfg.tts_provider}")
 
 
